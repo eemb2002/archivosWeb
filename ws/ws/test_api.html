@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Prueba de Web Service</title>
+		<style>
+			body {
+				font-family: Arial, sans-serif;
+				margin: 20px;
+			}
+			input, button {
+				margin: 5px 0;
+				padding: 10px;
+				width: 100%;
+			}
+			textarea {
+				width: 100%;
+				height: 100px;
+				margin: 5px 0;
+			}
+			.response {
+				margin-top: 20px;
+				border: 1px solid #ccc;
+				padding: 10px;
+				background: #f9f9f9;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Prueba de Web Service con PHP</h1>
+
+		<h2>GET: Obtener artículos</h2>
+		<button onclick="getArticulos()">Obtener todos los artículos</button>
+		<input type="number" id="getCodigo" placeholder="Código (opcional)">
+		<button onclick="getArticulo()">Obtener artículo por código</button>
+
+		<h2>POST: Crear artículo</h2>
+		<input type="text" id="postDescripcion" placeholder="Descripción">
+		<input type="number" id="postPrecio" placeholder="Precio">
+		<button onclick="crearArticulo()">Crear artículo</button>
+
+		<h2>PUT: Actualizar artículo</h2>
+		<input type="number" id="putCodigo" placeholder="Código">
+		<input type="text" id="putDescripcion" placeholder="Descripción">
+		<input type="number" id="putPrecio" placeholder="Precio">
+		<button onclick="actualizarArticulo()">Actualizar artículo</button>
+
+		<h2>DELETE: Eliminar artículo</h2>
+		<input type="number" id="deleteCodigo" placeholder="Código">
+		<button onclick="eliminarArticulo()">Eliminar artículo</button>
+
+		<div class="response">
+			<h3>Respuesta:</h3>
+			<pre id="response"></pre>
+		</div>
+
+		<script>
+			const apiUrl = "http://localhost:8080/dashboard/ws/api_articulos.php";
+
+			// Función para mostrar la respuesta
+			function mostrarRespuesta(data) {
+				document.getElementById("response").textContent = JSON.stringify(data, null, 2);
+			}
+
+			// GET: Obtener todos los artículos
+			function getArticulos() {
+				fetch(apiUrl)
+					.then(response => response.json())
+					.then(data => mostrarRespuesta(data))
+					.catch(error => mostrarRespuesta({ error: error.message }));
+			}
+
+			// GET: Obtener un artículo por código
+			function getArticulo() {
+				const codigo = document.getElementById("getCodigo").value;
+				fetch(`${apiUrl}?codigo=${codigo}`)
+					.then(response => response.json())
+					.then(data => mostrarRespuesta(data))
+					.catch(error => mostrarRespuesta({ error: error.message }));
+			}
+
+			// POST: Crear un nuevo artículo
+			function crearArticulo() {
+				const descripcion = document.getElementById("postDescripcion").value;
+				const precio = document.getElementById("postPrecio").value;
+
+				fetch(apiUrl, {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ descripcion, precio })
+				})
+					.then(response => response.json())
+					.then(data => mostrarRespuesta(data))
+					.catch(error => mostrarRespuesta({ error: error.message }));
+			}
+
+			// PUT: Actualizar un artículo
+			function actualizarArticulo() {
+				const codigo = document.getElementById("putCodigo").value;
+				const descripcion = document.getElementById("putDescripcion").value;
+				const precio = document.getElementById("putPrecio").value;
+
+				fetch(apiUrl, {
+					method: "PUT",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ codigo, descripcion, precio })
+				})
+					.then(response => response.json())
+					.then(data => mostrarRespuesta(data))
+					.catch(error => mostrarRespuesta({ error: error.message }));
+			}
+
+			// DELETE: Eliminar un artículo
+			function eliminarArticulo() {
+				const codigo = document.getElementById("deleteCodigo").value;
+
+				fetch(`${apiUrl}?codigo=${codigo}`, {
+					method: "DELETE"
+				})
+					.then(response => response.json())
+					.then(data => mostrarRespuesta(data))
+					.catch(error => mostrarRespuesta({ error: error.message }));
+			}
+		</script>
+	</body>
+</html>
